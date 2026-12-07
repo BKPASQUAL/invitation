@@ -42,11 +42,9 @@ const archPath = (ctx: CanvasRenderingContext2D, inset: number) => {
 
 export async function drawInviteCard({
   guestName,
-  count,
   art,
 }: {
   guestName: string;
-  count: number;
   art: SVGSVGElement | null;
 }): Promise<Blob> {
   const css = getComputedStyle(document.documentElement);
@@ -146,23 +144,6 @@ export async function drawInviteCard({
     } catch {
       // Card still works without the drawing
     }
-  }
-
-  // "Invitation for N guests" pill
-  if (count > 0) {
-    const label = `INVITATION FOR ${count} ${count === 1 ? 'GUEST' : 'GUESTS'}`;
-    spacing(5);
-    ctx.font = `500 24px ${sans}`;
-    const pw = ctx.measureText(label).width + 70;
-    spacing(0);
-    ctx.beginPath();
-    ctx.roundRect(W / 2 - pw / 2, 1413, pw, 54, 27);
-    ctx.fillStyle = '#ffffff';
-    ctx.fill();
-    ctx.strokeStyle = BLUSH_500;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    text(label, 1448, `500 24px ${sans}`, INK, 5);
   }
 
   return new Promise((resolve, reject) =>

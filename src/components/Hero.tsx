@@ -45,7 +45,7 @@ const Countdown: React.FC = () => {
   );
 };
 
-export const Hero: React.FC<{ guestName: string; guestCount: number }> = ({ guestName, guestCount }) => (
+export const Hero: React.FC<{ guestName: string }> = ({ guestName }) => (
   <section id="invite" className="relative scroll-mt-4 bg-gradient-to-b from-white via-blush-50 to-blush-100 px-4 pb-28 pt-20 text-center">
     <Reveal className="mx-auto max-w-2xl">
       <h1 className="font-script text-5xl text-ink sm:text-7xl">
@@ -56,12 +56,6 @@ export const Hero: React.FC<{ guestName: string; guestCount: number }> = ({ gues
         <div className="mt-8">
           <p className="text-[11px] uppercase tracking-[0.35em] text-blush-500">An invitation for</p>
           <p className="mt-2 font-script text-4xl text-ink sm:text-5xl">{guestName}</p>
-          {guestCount > 0 && (
-            <p className="mt-4 inline-block rounded-full border border-blush-300 bg-white/70 px-5 py-1.5 text-[11px] uppercase tracking-[0.2em] text-ink-soft">
-              Invitation for <span className="mx-1 text-base font-medium text-ink">{guestCount}</span>
-              {guestCount === 1 ? 'guest' : 'guests'}
-            </p>
-          )}
         </div>
       )}
 

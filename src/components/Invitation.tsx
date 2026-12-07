@@ -4,14 +4,14 @@ import React, { useEffect, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { Cover } from '@/components/Cover';
 import { Hero } from '@/components/Hero';
-import { ShareLinks, Couple, Events, Venue, Wishes, Contact, Footer } from '@/components/Sections';
+import { Couple, Events, Venue, Contact, Footer } from '@/components/Sections';
 import { Rsvp } from '@/components/Rsvp';
 import { Memories } from '@/components/Memories';
 import { BottomNav, MusicButton } from '@/components/Controls';
 import { FallingHearts } from '@/components/ui';
 
-// The whole invitation. guestName/guestCount come from the link, e.g. /Bawantha?guests=2
-export const Invitation: React.FC<{ guestName?: string; guestCount?: number }> = ({ guestName = '', guestCount = 0 }) => {
+// The whole invitation. guestName comes from the link, e.g. /Bawantha
+export const Invitation: React.FC<{ guestName?: string }> = ({ guestName = '' }) => {
   const [opened, setOpened] = useState(false);
   const [playing, setPlaying] = useState(false);
 
@@ -30,14 +30,12 @@ export const Invitation: React.FC<{ guestName?: string; guestCount?: number }> =
     <main className="relative">
       <AnimatePresence>{!opened && <Cover onOpen={open} guestName={guestName} />}</AnimatePresence>
 
-      <Hero guestName={guestName} guestCount={guestCount} />
-      <ShareLinks />
+      <Hero guestName={guestName} />
       <Couple />
       <Memories />
       <Events />
       <Venue />
-      <Wishes />
-      <Rsvp guestName={guestName} guestCount={guestCount} />
+      <Rsvp guestName={guestName} />
       <Contact />
       <Footer />
 

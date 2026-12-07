@@ -5,20 +5,17 @@ import { Send } from 'lucide-react';
 import { wedding } from '@/data/wedding';
 import { buttonSolid, Reveal, SectionTitle } from './ui';
 
-export const Rsvp: React.FC<{ guestName: string; guestCount: number }> = ({ guestName, guestCount }) => {
+export const Rsvp: React.FC<{ guestName: string }> = ({ guestName }) => {
   const [name, setName] = useState(guestName);
   const [attending, setAttending] = useState(true);
-  const [guests, setGuests] = useState(guestCount || 1);
   const [message, setMessage] = useState('');
-
-  const maxGuests = Math.max(guestCount, 5);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const lines = [
       `RSVP – ${wedding.bride.name} & ${wedding.groom.name}`,
       `Name: ${name.trim()}`,
-      attending ? `Attending: Yes (${guests} ${guests === 1 ? 'guest' : 'guests'})` : 'Attending: Sorry, can’t make it',
+      attending ? 'Attending: Yes' : 'Attending: Sorry, can’t make it',
       message.trim() && `Wishes: ${message.trim()}`,
     ].filter(Boolean);
     window.open(`https://wa.me/${wedding.rsvpWhatsApp}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
@@ -55,17 +52,6 @@ export const Rsvp: React.FC<{ guestName: string; guestCount: number }> = ({ gues
                 Regretfully decline
               </button>
             </div>
-
-            {attending && (
-              <div>
-                <label htmlFor="rsvp-guests" className={label}>Number of guests</label>
-                <select id="rsvp-guests" value={guests} onChange={(e) => setGuests(Number(e.target.value))} className={field}>
-                  {Array.from({ length: maxGuests }, (_, i) => i + 1).map((n) => (
-                    <option key={n} value={n}>{n}</option>
-                  ))}
-                </select>
-              </div>
-            )}
 
             <div>
               <label htmlFor="rsvp-message" className={label}>Your wishes for the couple (optional)</label>

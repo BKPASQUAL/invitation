@@ -1,6 +1,4 @@
-// Personal links look like /Bawantha or /Nimal-Silva?guests=2 (dashes stand for spaces).
-
-type Params = Promise<{ [key: string]: string | string[] | undefined }>;
+// Personal links look like /Bawantha or /Nimal-Silva (dashes stand for spaces).
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? '';
 
@@ -16,12 +14,6 @@ export const slugToName = (slug: string) => {
   return text.replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
 };
 
-export const guestCountFrom = async (searchParams: Params) => {
-  const n = Number(first((await searchParams).guests));
-  return Number.isFinite(n) ? Math.max(0, Math.min(20, Math.floor(n))) : 0;
-};
-
-export const guestPath = (name: string, count: number) =>
-  `/${nameToSlug(name)}${count > 0 ? `?guests=${count}` : ''}`;
+export const guestPath = (name: string) => `/${nameToSlug(name)}`;
 
 export { first as firstParam };

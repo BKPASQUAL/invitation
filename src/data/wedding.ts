@@ -60,12 +60,6 @@ export const wedding = {
     { label: "Bride's family", phone: '+94 77 000 0000' },
     { label: "Groom's family", phone: '+94 77 000 0001' },
   ],
-
-  wishes: [
-    { message: 'Wishing you both a lifetime of love and happiness!', author: 'Uncle Chaminda' },
-    { message: 'So happy for you two. Can’t wait to celebrate with you!', author: 'Ruwanthi' },
-    { message: 'දෙදෙනාටම ප්‍රීතිමත් යුග දිවියකට සුබ පැතුම්!', author: 'Sunil & Latha' },
-  ],
 };
 
 export type Wedding = typeof wedding;

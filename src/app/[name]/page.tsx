@@ -1,13 +1,12 @@
 import type { Metadata } from 'next';
 import { Invitation } from '@/components/Invitation';
-import { guestCountFrom, slugToName } from '@/lib/guestLink';
+import { slugToName } from '@/lib/guestLink';
 import { wedding } from '@/data/wedding';
 
 // Personal invitation: /Bawantha shows "To Bawantha" on the invitation.
 
 type Props = {
   params: Promise<{ name: string }>;
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -25,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function GuestInvitation({ params, searchParams }: Props) {
+export default async function GuestInvitation({ params }: Props) {
   const guest = slugToName((await params).name);
-  return <Invitation guestName={guest} guestCount={await guestCountFrom(searchParams)} />;
+  return <Invitation guestName={guest} />;
 }

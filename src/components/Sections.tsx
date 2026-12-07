@@ -1,47 +1,10 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Heart, Link2, MapPin, MessageCircle, Phone } from 'lucide-react';
+import React from 'react';
+import { Heart, MapPin, Phone } from 'lucide-react';
 import Image from 'next/image';
 import { wedding } from '@/data/wedding';
 import { buttonOutline, directionsUrl, Feather, Reveal, Section, SectionTitle } from './ui';
-
-/* ---------- Share links ---------- */
-
-export const ShareLinks: React.FC = () => {
-  const [copied, setCopied] = useState(false);
-
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Clipboard blocked; nothing else to do
-    }
-  };
-
-  const whatsappShare = () => {
-    const text = `You're invited to the wedding of ${wedding.bride.name} & ${wedding.groom.name}! ${window.location.href}`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
-  };
-
-  return (
-    <Section className="!py-14">
-      <Reveal className="flex flex-wrap justify-center gap-3">
-        <button type="button" onClick={copyLink} className={buttonOutline}>
-          <Link2 className="h-4 w-4 text-blush-500" /> {copied ? 'Link copied' : 'Copy link'}
-        </button>
-        <button type="button" onClick={whatsappShare} className={buttonOutline}>
-          <MessageCircle className="h-4 w-4 text-blush-500" /> Share on WhatsApp
-        </button>
-        <a href={directionsUrl()} target="_blank" rel="noreferrer" className={buttonOutline}>
-          <MapPin className="h-4 w-4 text-blush-500" /> Get directions
-        </a>
-      </Reveal>
-    </Section>
-  );
-};
 
 /* ---------- Bride & Groom ---------- */
 
@@ -147,67 +110,6 @@ export const Venue: React.FC = () => (
     </Reveal>
   </Section>
 );
-
-/* ---------- Wishes ---------- */
-
-export const Wishes: React.FC = () => {
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [index, setIndex] = useState(0);
-  const count = wedding.wishes.length;
-
-  const goTo = (i: number) => {
-    const track = trackRef.current;
-    const card = track?.children[i] as HTMLElement | undefined;
-    if (track && card) track.scrollTo({ left: card.offsetLeft - track.offsetLeft, behavior: 'smooth' });
-  };
-
-  const onScroll = () => {
-    const track = trackRef.current;
-    if (!track) return;
-    const cards = Array.from(track.children) as HTMLElement[];
-    const pos = track.scrollLeft;
-    let nearest = 0;
-    cards.forEach((c, i) => {
-      if (Math.abs(c.offsetLeft - track.offsetLeft - pos) < Math.abs(cards[nearest].offsetLeft - track.offsetLeft - pos)) {
-        nearest = i;
-      }
-    });
-    setIndex(nearest);
-  };
-
-  const arrow =
-    'flex h-10 w-10 items-center justify-center rounded-full border border-blush-300 bg-white text-ink transition hover:bg-blush-50 disabled:opacity-40 cursor-pointer disabled:cursor-default';
-
-  return (
-    <Section>
-      <SectionTitle eyebrow="From our family & friends" title="Words of Love" />
-      <Reveal>
-        <div ref={trackRef} onScroll={onScroll} className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2">
-          {wedding.wishes.map((w, i) => (
-            <figure
-              key={i}
-              className="flex min-h-56 w-[85%] shrink-0 snap-start flex-col items-center justify-center rounded-3xl border border-blush-200 bg-white px-8 py-10 text-center shadow-lg shadow-blush-100 sm:w-[60%]"
-            >
-              <blockquote className="font-serif text-xl italic leading-relaxed text-ink">“{w.message}”</blockquote>
-              <figcaption className="mt-4 text-sm text-ink-soft">— {w.author}</figcaption>
-            </figure>
-          ))}
-        </div>
-        <div className="mt-6 flex items-center justify-center gap-5">
-          <button type="button" aria-label="Previous wish" className={arrow} disabled={index === 0} onClick={() => goTo(index - 1)}>
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-          <span className="text-sm tracking-widest text-ink-soft">
-            {index + 1} / {count}
-          </span>
-          <button type="button" aria-label="Next wish" className={arrow} disabled={index === count - 1} onClick={() => goTo(index + 1)}>
-            <ChevronRight className="h-4 w-4" />
-          </button>
-        </div>
-      </Reveal>
-    </Section>
-  );
-};
 
 /* ---------- Contact ---------- */
 

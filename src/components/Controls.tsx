@@ -54,7 +54,7 @@ export const BottomNav: React.FC = () => {
 };
 /* ---------- Background song with volume control ---------- */
 
-const DEFAULT_VOLUME = 0.25;
+const DEFAULT_VOLUME = 0.1;
 
 const readSavedVolume = () => {
   try {
