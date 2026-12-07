@@ -26,60 +26,63 @@ import { buttonOutline, buttonSolid, FallingHearts } from '@/components/ui';
 import { CoupleArt } from '@/components/CoupleArt';
 import { drawInviteCard } from '@/lib/inviteCard';
 import { guestPath } from '@/lib/guestLink';
-import { logout } from './actions';
+import type { Guest } from '@/lib/guestTypes';
+import {
+  addGuest,
+  editGuest,
+  importGuests,
+  loadGuests,
+  logout,
+  markGuestNotSent,
+  markGuestSent,
+  removeGuest,
+} from './actions';
 
-// The guest list is kept in this browser only. Use "Download list" to back it up.
-
-type Guest = {
-  id: string;
-  name: string;
-  phone: string;
-  addedBy?: string;
-  sentAt?: number;
-  sentBy?: string;
-  sentTimes?: number;
-};
+// The guest list is saved on the server as a JSON file, so it's the same on every device.
 
 type Filter = 'all' | 'todo' | 'sent';
 
-const STORAGE_KEY = 'invite-guest-list';
-const CHANGE_EVENT = 'guest-list-change';
+const SAVE_ERROR = 'Could not save. Please check your internet and try again. If it keeps happening, log out and log in again.';
 
-const subscribe = (cb: () => void) => {
-  window.addEventListener(CHANGE_EVENT, cb);
-  window.addEventListener('storage', cb);
-  return () => {
-    window.removeEventListener(CHANGE_EVENT, cb);
-    window.removeEventListener('storage', cb);
-  };
+/* ---------- The old browser-only list (before the list was saved online) ---------- */
+
+const OLD_KEY = 'invite-guest-list';
+const OLD_EVENT = 'old-guest-list-change';
+
+const subscribeOld = (cb: () => void) => {
+  window.addEventListener(OLD_EVENT, cb);
+  return () => window.removeEventListener(OLD_EVENT, cb);
 };
 
-const readRaw = () => {
+const readOldRaw = () => {
   try {
-    return localStorage.getItem(STORAGE_KEY) ?? '[]';
+    return localStorage.getItem(OLD_KEY) ?? '[]';
   } catch {
     return '[]';
   }
 };
 
-const save = (guests: Guest[]) => {
+const clearOld = () => {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(guests));
+    localStorage.removeItem(OLD_KEY);
   } catch {
-    alert('Could not save in this browser. Please download the list to keep it.');
+    // Nothing to clear
   }
-  window.dispatchEvent(new Event(CHANGE_EVENT));
+  window.dispatchEvent(new Event(OLD_EVENT));
 };
 
-const parse = (raw: string): Guest[] => {
+const parseOld = (raw: string): Guest[] => {
   try {
     const list = JSON.parse(raw);
-    return Array.isArray(list) ? list : [];
+    return Array.isArray(list) ? list.filter((g) => g && typeof g.name === 'string') : [];
   } catch {
     return [];
   }
 };
 
+const noSubscribe = () => () => {};
+
+// Only call in the browser (clicks), never while rendering
 const linkFor = (g: Guest) => `${window.location.origin}${guestPath(g.name)}`;
 
 const messageFor = (g: Guest) =>
@@ -100,11 +103,16 @@ const openWhatsApp = (g: Guest) => {
   window.location.href = waUrl(g);
 };
 
-// Props that turn an <a> into a "send on WhatsApp" link
-const waLink = (g: Guest, onClick: () => void) => ({
-  href: waUrl(g),
+// Props for a "send on WhatsApp" link: first saves "sent", then opens WhatsApp.
+// The address is filled in once the page runs in the browser (inBrowser).
+const waLink = (g: Guest, inBrowser: boolean, beforeOpen: () => Promise<unknown>) => ({
+  href: inBrowser ? waUrl(g) : undefined,
   rel: 'noreferrer',
-  onClick,
+  onClick: async (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    await beforeOpen();
+    openWhatsApp(g);
+  },
 });
 
 const fileName = (g: Guest) =>
@@ -166,8 +174,9 @@ const Modal: React.FC<{ label: string; onClose: () => void; children: React.Reac
 };
 
 // Asks before taking a guest off the list
-const ConfirmRemove: React.FC<{ guest: Guest; onConfirm: () => void; onClose: () => void }> = ({
+const ConfirmRemove: React.FC<{ guest: Guest; saving: boolean; onConfirm: () => void; onClose: () => void }> = ({
   guest,
+  saving,
   onConfirm,
   onClose,
 }) => (
@@ -185,8 +194,8 @@ const ConfirmRemove: React.FC<{ guest: Guest; onConfirm: () => void; onClose: ()
         <button type="button" autoFocus onClick={onClose} className={buttonOutline}>
           <Heart className="h-4 w-4 text-blush-500" /> Keep
         </button>
-        <button type="button" onClick={onConfirm} className={buttonSolid}>
-          <Trash2 className="h-4 w-4" /> Remove
+        <button type="button" onClick={onConfirm} disabled={saving} className={`${buttonSolid} disabled:opacity-60`}>
+          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />} Remove
         </button>
       </div>
     </div>
@@ -222,7 +231,7 @@ const StatusPill: React.FC<{ g: Guest }> = ({ g }) =>
 
 /* ---------- Card preview & share ---------- */
 
-const CardDialog: React.FC<{ guest: Guest; blob: Blob | null; onClose: () => void; onSent: () => void }> = ({
+const CardDialog: React.FC<{ guest: Guest; blob: Blob | null; onClose: () => void; onSent: () => Promise<unknown> }> = ({
   guest,
   blob,
   onClose,
@@ -237,16 +246,16 @@ const CardDialog: React.FC<{ guest: Guest; blob: Blob | null; onClose: () => voi
     if (navigator.canShare?.({ files: [file] })) {
       try {
         await navigator.share({ files: [file], text: messageFor(guest) });
-        onSent();
+        await onSent();
       } catch {
         // Share cancelled
       }
     } else {
       // Computers usually can't share pictures to WhatsApp directly
       downloadBlob(blob, fileName(guest));
+      setNote('The card was downloaded. Attach it in the WhatsApp chat that opens now.');
+      await onSent();
       openWhatsApp(guest);
-      onSent();
-      setNote('The card was downloaded. Attach it in the WhatsApp chat that just opened.');
     }
   };
 
@@ -275,7 +284,7 @@ const CardDialog: React.FC<{ guest: Guest; blob: Blob | null; onClose: () => voi
           >
             <Download className="h-4 w-4 text-blush-500" /> Download
           </button>
-          <a {...waLink(guest, onSent)} className={buttonOutline}>
+          <a {...waLink(guest, true, onSent)} className={buttonOutline}>
             <Send className="h-4 w-4 text-green-600" /> Send link
           </a>
         </div>
@@ -287,8 +296,9 @@ const CardDialog: React.FC<{ guest: Guest; blob: Blob | null; onClose: () => voi
 
 /* ---------- Edit a guest ---------- */
 
-const EditDialog: React.FC<{ guest: Guest; onSave: (g: Guest) => void; onClose: () => void }> = ({
+const EditDialog: React.FC<{ guest: Guest; saving: boolean; onSave: (g: Guest) => void; onClose: () => void }> = ({
   guest,
+  saving,
   onSave,
   onClose,
 }) => {
@@ -318,8 +328,8 @@ const EditDialog: React.FC<{ guest: Guest; onSave: (g: Guest) => void; onClose: 
             Changing the name changes the link. Resend it so {name.trim() || 'the guest'} gets the new one.
           </p>
         )}
-        <button type="submit" className={`${buttonSolid} w-full`}>
-          <Check className="h-4 w-4" /> Save
+        <button type="submit" disabled={saving} className={`${buttonSolid} w-full disabled:opacity-60`}>
+          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} Save
         </button>
       </form>
     </Modal>
@@ -328,9 +338,49 @@ const EditDialog: React.FC<{ guest: Guest; onSave: (g: Guest) => void; onClose: 
 
 /* ---------- Page ---------- */
 
-export function GuestManager({ user }: { user: string }) {
-  const raw = useSyncExternalStore(subscribe, readRaw, () => '[]');
-  const guests = useMemo(() => parse(raw), [raw]);
+export function GuestManager({
+  user,
+  initialGuests,
+  storageError,
+}: {
+  user: string;
+  initialGuests: Guest[];
+  storageError: string;
+}) {
+  const [guests, setGuests] = useState(initialGuests);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState(storageError);
+  const host = useSyncExternalStore(noSubscribe, () => window.location.host, () => '');
+  const oldRaw = useSyncExternalStore(subscribeOld, readOldRaw, () => '[]');
+  const oldGuests = useMemo(() => parseOld(oldRaw), [oldRaw]);
+
+  // Saves a change on the server, then shows the saved list. Returns false if it failed.
+  const run = async (key: string, change: () => Promise<Guest[]>) => {
+    setBusy(key);
+    setError('');
+    try {
+      setGuests(await change());
+      return true;
+    } catch {
+      setError(SAVE_ERROR);
+      return false;
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  // Show changes made on another phone or computer when coming back to this page
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === 'visible') loadGuests().then(setGuests).catch(() => {});
+    };
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('pageshow', refresh);
+    return () => {
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('pageshow', refresh);
+    };
+  }, []);
 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -352,38 +402,36 @@ export function GuestManager({ user }: { user: string }) {
       .filter(({ g }) => !q || g.name.toLowerCase().includes(q) || g.phone.replace(/\D/g, '').includes(q.replace(/\D/g, '') || '\0'));
   }, [guests, query, filter]);
 
-  const update = (id: string, change: (g: Guest) => Guest) => {
-    // Read the latest list, so a change made right after adding isn't lost
-    const latest = parse(readRaw());
-    save(latest.map((g) => (g.id === id ? change(g) : g)));
-  };
+  const markSent = (g: Guest) => run(g.id, () => markGuestSent(g.id));
+  const markNotSent = (g: Guest) => run(g.id, () => markGuestNotSent(g.id));
 
-  const markSent = (g: Guest) =>
-    update(g.id, (x) => ({ ...x, sentAt: Date.now(), sentBy: user, sentTimes: (x.sentTimes ?? 0) + 1 }));
-
-  const markNotSent = (g: Guest) =>
-    update(g.id, (x) => ({ ...x, sentAt: undefined, sentBy: undefined, sentTimes: undefined }));
-
-  const send = (g: Guest) => {
-    openWhatsApp(g);
-    markSent(g);
-  };
-
-  const add = (e: React.FormEvent<HTMLFormElement>) => {
+  const add = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const trimmed = name.trim();
-    if (!trimmed) return;
+    if (!trimmed || busy) return;
     const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
-    const guest: Guest = { id: crypto.randomUUID(), name: trimmed, phone: phone.trim(), addedBy: user };
-    save([guest, ...guests]);
-    setName('');
-    setPhone('');
-    if (submitter?.value === 'send') send(guest);
+    const send = submitter?.value === 'send';
+    setBusy(send ? 'add-send' : 'add');
+    setError('');
+    try {
+      const saved = await addGuest({ name: trimmed, phone, send });
+      setGuests(saved.guests);
+      setName('');
+      setPhone('');
+      if (send) openWhatsApp(saved.guest);
+    } catch {
+      setError(SAVE_ERROR);
+    } finally {
+      setBusy(null);
+    }
   };
 
-  const remove = (g: Guest) => {
-    save(parse(readRaw()).filter((x) => x.id !== g.id));
-    setRemoving(null);
+  const remove = async (g: Guest) => {
+    if (await run(g.id, () => removeGuest(g.id))) setRemoving(null);
+  };
+
+  const moveOldList = async () => {
+    if (await run('import', () => importGuests(oldGuests))) clearOld();
   };
 
   const copy = async (g: Guest) => {
@@ -435,7 +483,7 @@ export function GuestManager({ user }: { user: string }) {
     const cells = (line: string) =>
       [...line.matchAll(/"((?:[^"]|"")*)"|([^,]+)/g)].map((m) => (m[1] ?? m[2] ?? '').replace(/""/g, '"'));
     const header = cells(first ?? '');
-    const loaded: Guest[] = lines
+    const loaded: Partial<Guest>[] = lines
       .map(cells)
       .filter((c) => c[0]?.trim())
       .map((c) => {
@@ -444,7 +492,6 @@ export function GuestManager({ user }: { user: string }) {
         const [phone, , addedBy, sent, sentBy] = old ? c.slice(2) : c.slice(1);
         const sentAt = sent ? Date.parse(sent) : NaN;
         return {
-          id: crypto.randomUUID(),
           name: c[0].trim(),
           phone: phone ?? '',
           addedBy: addedBy || undefined,
@@ -452,8 +499,8 @@ export function GuestManager({ user }: { user: string }) {
           sentBy: sentBy || undefined,
         };
       });
-    const known = new Set(guests.map((g) => g.name.toLowerCase()));
-    save([...guests, ...loaded.filter((g) => !known.has(g.name.toLowerCase()))]);
+    // Names already on the list are skipped
+    await run('import', () => importGuests(loaded));
   };
 
   // The guest's link with a Copy button (shown short, copied in full)
@@ -461,8 +508,8 @@ export function GuestManager({ user }: { user: string }) {
     <div className="flex items-center gap-2">
       <input
         readOnly
-        value={`${window.location.host}${decodeURI(guestPath(g.name))}`}
-        title={linkFor(g)}
+        value={`${host}${decodeURI(guestPath(g.name))}`}
+        title={`${host}${decodeURI(guestPath(g.name))}`}
         onFocus={(e) => e.target.select()}
         aria-label={`Invitation link for ${g.name}`}
         className="w-full min-w-0 flex-1 truncate rounded-lg border border-blush-200 bg-blush-50 px-3 py-2 text-xs text-ink outline-none focus:border-blush-400"
@@ -473,31 +520,29 @@ export function GuestManager({ user }: { user: string }) {
     </div>
   );
 
-  const sendButton = (g: Guest) =>
-    g.sentAt ? (
+  const sendButton = (g: Guest) => {
+    const saving = busy === g.id;
+    const SendIcon = saving ? Loader2 : g.sentAt ? RotateCcw : Send;
+    return (
       <a
-        {...waLink(g, () => markSent(g))}
-        className={`${waBtn} bg-linear-to-r from-blush-400 to-blush-600 shadow-blush-200`}
-        title="Send the link again on WhatsApp"
+        {...waLink(g, !!host, () => markSent(g))}
+        aria-busy={saving}
+        className={`${waBtn} bg-linear-to-r ${
+          g.sentAt ? 'from-blush-400 to-blush-600 shadow-blush-200' : 'from-green-500 to-green-600 shadow-green-200'
+        } ${saving ? 'pointer-events-none opacity-70' : ''}`}
+        title={g.sentAt ? 'Send the link again on WhatsApp' : 'Send the link on WhatsApp'}
       >
-        <RotateCcw className="h-3.5 w-3.5" /> Resend
-      </a>
-    ) : (
-      <a
-        {...waLink(g, () => markSent(g))}
-        className={`${waBtn} bg-linear-to-r from-green-500 to-green-600 shadow-green-200`}
-        title="Send the link on WhatsApp"
-      >
-        <Send className="h-3.5 w-3.5" /> Send
+        <SendIcon className={`h-3.5 w-3.5 ${saving ? 'animate-spin' : ''}`} /> {g.sentAt ? 'Resend' : 'Send'}
       </a>
     );
+  };
 
   const tools = (g: Guest) => (
     <div className="flex gap-1.5">
       <button type="button" onClick={() => showCard(g)} className={iconBtn} aria-label={`Invitation card for ${g.name}`} title="Card picture">
         <ImageIcon className="h-4 w-4 text-blush-500" />
       </button>
-      <a href={linkFor(g)} target="_blank" rel="noreferrer" className={iconBtn} aria-label={`Preview invitation for ${g.name}`} title="Preview">
+      <a href={guestPath(g.name)} target="_blank" rel="noreferrer" className={iconBtn} aria-label={`Preview invitation for ${g.name}`} title="Preview">
         <Eye className="h-4 w-4" />
       </a>
       <button type="button" onClick={() => setEditing(g)} className={iconBtn} aria-label={`Edit ${g.name}`} title="Edit">
@@ -520,6 +565,7 @@ export function GuestManager({ user }: { user: string }) {
       )}
       <button
         type="button"
+        disabled={busy === g.id}
         onClick={() => (g.sentAt ? markNotSent(g) : markSent(g))}
         className="cursor-pointer text-[11px] text-blush-500 underline-offset-2 hover:underline"
       >
@@ -571,6 +617,29 @@ export function GuestManager({ user }: { user: string }) {
           </p>
         </header>
 
+        {error && (
+          <p role="alert" className="mx-auto mt-6 max-w-xl rounded-2xl bg-red-50 px-4 py-3 text-center text-sm text-red-700 ring-1 ring-red-200">
+            {error}
+          </p>
+        )}
+        {oldGuests.length > 0 && !storageError && (
+          <div className="mx-auto mt-6 flex max-w-xl flex-col items-center gap-3 rounded-2xl bg-white/90 px-4 py-4 text-center text-sm text-ink ring-1 ring-blush-200 sm:flex-row sm:text-left">
+            <Upload className="h-5 w-5 shrink-0 text-blush-500" />
+            <p className="flex-1">
+              This browser still has <b>{oldGuests.length}</b> {oldGuests.length === 1 ? 'guest' : 'guests'} from the old
+              list. Move them to the online list?
+            </p>
+            <div className="flex gap-2">
+              <button type="button" onClick={clearOld} className={`${buttonOutline} px-4! py-2! text-xs!`}>
+                No
+              </button>
+              <button type="button" onClick={moveOldList} disabled={busy === 'import'} className={`${buttonSolid} px-4! py-2! text-xs! disabled:opacity-60`}>
+                {busy === 'import' && <Loader2 className="h-4 w-4 animate-spin" />} Move them
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Stats */}
         <div className="mx-auto mt-8 grid max-w-xl grid-cols-3 gap-3">
           <Stat label="Invitations" value={guests.length} tone="text-ink" />
@@ -600,15 +669,16 @@ export function GuestManager({ user }: { user: string }) {
             <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="077 123 4567" inputMode="tel" className={`${field} mt-1.5`} />
           </label>
           <div className="grid grid-cols-2 gap-2 md:flex">
-            <button type="submit" value="add" className={`${buttonOutline} h-12.5 px-5!`}>
-              <UserPlus className="h-4 w-4 text-blush-500" /> Add
+            <button type="submit" value="add" disabled={!!busy} className={`${buttonOutline} h-12.5 px-5! disabled:opacity-60`}>
+              {busy === 'add' ? <Loader2 className="h-4 w-4 animate-spin text-blush-500" /> : <UserPlus className="h-4 w-4 text-blush-500" />} Add
             </button>
             <button
               type="submit"
               value="send"
+              disabled={!!busy}
               className={`${buttonSolid} h-12.5 bg-linear-to-r! from-green-500 to-green-600 px-5! shadow-green-200!`}
             >
-              <Send className="h-4 w-4" /> Add & send
+              {busy === 'add-send' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Add & send
             </button>
           </div>
         </form>
@@ -731,6 +801,7 @@ export function GuestManager({ user }: { user: string }) {
                     </span>
                     <button
                       type="button"
+                      disabled={busy === g.id}
                       onClick={() => (g.sentAt ? markNotSent(g) : markSent(g))}
                       className="cursor-pointer text-blush-500 hover:underline"
                     >
@@ -751,7 +822,7 @@ export function GuestManager({ user }: { user: string }) {
         )}
 
         <p className="mt-12 text-center text-xs text-ink-soft">
-          This list is saved in this browser only. Use “Download list” to keep a copy or move it to another device.
+          Saved online, so you see the same list on every phone and computer. “Download list” keeps a spreadsheet copy.
         </p>
       </div>
 
@@ -759,15 +830,15 @@ export function GuestManager({ user }: { user: string }) {
         <CardDialog guest={card.guest} blob={card.blob} onClose={() => setCard(null)} onSent={() => markSent(card.guest)} />
       )}
       {removing && (
-        <ConfirmRemove guest={removing} onConfirm={() => remove(removing)} onClose={() => setRemoving(null)} />
+        <ConfirmRemove guest={removing} saving={busy === removing.id} onConfirm={() => remove(removing)} onClose={() => setRemoving(null)} />
       )}
       {editing && (
         <EditDialog
           guest={editing}
           onClose={() => setEditing(null)}
-          onSave={(g) => {
-            update(g.id, () => g);
-            setEditing(null);
+          saving={busy === editing.id}
+          onSave={async (g) => {
+            if (await run(g.id, () => editGuest(g.id, { name: g.name, phone: g.phone }))) setEditing(null);
           }}
         />
       )}
