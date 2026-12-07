@@ -91,10 +91,23 @@ const waNumber = (phone: string) => {
   return digits.startsWith('0') ? `94${digits.slice(1)}` : digits;
 };
 
+const waUrl = (g: Guest) =>
+  `https://wa.me/${g.phone ? waNumber(g.phone) : ''}?text=${encodeURIComponent(messageFor(g))}`;
+
+// Prefer a real link (waLink) on buttons: browsers never block those.
+// This is for code paths that can't be a link; if the new tab is blocked, open WhatsApp in this tab.
 const openWhatsApp = (g: Guest) => {
-  const to = g.phone ? waNumber(g.phone) : '';
-  window.open(`https://wa.me/${to}?text=${encodeURIComponent(messageFor(g))}`, '_blank');
+  const tab = window.open(waUrl(g), '_blank');
+  if (!tab) window.location.href = waUrl(g);
 };
+
+// Props that turn an <a> into a "send on WhatsApp" link
+const waLink = (g: Guest, onClick: () => void) => ({
+  href: waUrl(g),
+  target: '_blank',
+  rel: 'noreferrer',
+  onClick,
+});
 
 const fileName = (g: Guest) =>
   `invitation-${g.name.replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'guest'}.png`;
@@ -264,16 +277,9 @@ const CardDialog: React.FC<{ guest: Guest; blob: Blob | null; onClose: () => voi
           >
             <Download className="h-4 w-4 text-blush-500" /> Download
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              openWhatsApp(guest);
-              onSent();
-            }}
-            className={buttonOutline}
-          >
+          <a {...waLink(guest, onSent)} className={buttonOutline}>
             <Send className="h-4 w-4 text-green-600" /> Send link
-          </button>
+          </a>
         </div>
         {note && <p className="pt-1 text-center text-xs text-ink-soft">{note}</p>}
       </div>
@@ -471,23 +477,21 @@ export function GuestManager({ user }: { user: string }) {
 
   const sendButton = (g: Guest) =>
     g.sentAt ? (
-      <button
-        type="button"
-        onClick={() => send(g)}
+      <a
+        {...waLink(g, () => markSent(g))}
         className={`${waBtn} bg-linear-to-r from-blush-400 to-blush-600 shadow-blush-200`}
         title="Send the link again on WhatsApp"
       >
         <RotateCcw className="h-3.5 w-3.5" /> Resend
-      </button>
+      </a>
     ) : (
-      <button
-        type="button"
-        onClick={() => send(g)}
+      <a
+        {...waLink(g, () => markSent(g))}
         className={`${waBtn} bg-linear-to-r from-green-500 to-green-600 shadow-green-200`}
         title="Send the link on WhatsApp"
       >
         <Send className="h-3.5 w-3.5" /> Send
-      </button>
+      </a>
     );
 
   const tools = (g: Guest) => (
