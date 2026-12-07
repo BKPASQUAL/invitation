@@ -57,8 +57,8 @@ export const wedding = {
   rsvpWhatsApp: '94770000000',
 
   contacts: [
-    { label: "Bride's family", phone: '+94 77 000 0000' },
-    { label: "Groom's family", phone: '+94 77 000 0001' },
+    { label: "Bride's family", phone: '+94 77 595 3951' },
+    { label: "Groom's family", phone: '+94 71 493 5658' },
   ],
 };
 
