@@ -94,17 +94,15 @@ const waNumber = (phone: string) => {
 const waUrl = (g: Guest) =>
   `https://wa.me/${g.phone ? waNumber(g.phone) : ''}?text=${encodeURIComponent(messageFor(g))}`;
 
-// Prefer a real link (waLink) on buttons: browsers never block those.
-// This is for code paths that can't be a link; if the new tab is blocked, open WhatsApp in this tab.
+// WhatsApp opens in this same tab: pop-up blockers and ad-block extensions can stop new tabs,
+// but never this. On phones the WhatsApp app opens; on computers press Back to return to the list.
 const openWhatsApp = (g: Guest) => {
-  const tab = window.open(waUrl(g), '_blank');
-  if (!tab) window.location.href = waUrl(g);
+  window.location.href = waUrl(g);
 };
 
 // Props that turn an <a> into a "send on WhatsApp" link
 const waLink = (g: Guest, onClick: () => void) => ({
   href: waUrl(g),
-  target: '_blank',
   rel: 'noreferrer',
   onClick,
 });

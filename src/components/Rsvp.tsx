@@ -19,8 +19,8 @@ export const Rsvp: React.FC<{ guestName: string }> = ({ guestName }) => {
       message.trim() && `Wishes: ${message.trim()}`,
     ].filter(Boolean);
     const url = `https://wa.me/${wedding.rsvpWhatsApp}?text=${encodeURIComponent(lines.join('\n'))}`;
-    // If the browser blocks the new tab, open WhatsApp in this tab instead
-    if (!window.open(url, '_blank')) window.location.href = url;
+    // Same tab, so pop-up blockers can't stop it (on phones this opens the WhatsApp app)
+    window.location.href = url;
   };
 
   const field =
