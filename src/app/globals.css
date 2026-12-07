@@ -33,8 +33,8 @@ body {
   color: var(--color-ink);
 }
 
-/* Drifting feathers */
-@keyframes feather-fall {
+/* Falling hearts */
+@keyframes fall-drift {
   0% {
     transform: translate3d(0, -15vh, 0) rotate(-20deg);
     opacity: 0;
@@ -54,10 +54,10 @@ body {
   }
 }
 
-.feather {
+.falling {
   position: absolute;
   top: 0;
-  animation: feather-fall linear infinite;
+  animation: fall-drift linear infinite;
   will-change: transform;
 }
 
@@ -144,7 +144,7 @@ body {
   .art-veil {
     animation: none;
   }
-  .feather,
+  .falling,
   .soft-float {
     animation: none;
     display: none;

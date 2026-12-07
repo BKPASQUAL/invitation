@@ -36,29 +36,44 @@ export const Feather: React.FC<{ className?: string; style?: React.CSSProperties
   </svg>
 );
 
+/* ---------- Falling hearts ---------- */
+
+const Heart: React.FC<{ className?: string; style?: React.CSSProperties }> = ({ className, style }) => (
+  <svg viewBox="0 0 24 22" className={className} style={style} aria-hidden="true">
+    <path
+      d="M12 21s-7.5-4.7-10-9.3C.2 8.3 1.8 3.5 6.2 2.6 8.8 2.1 10.8 3.4 12 5.3c1.2-1.9 3.2-3.2 5.8-2.7 4.4.9 6 5.7 4.2 9.1C19.5 16.3 12 21 12 21Z"
+      fill="currentColor"
+    />
+    {/* Soft shine */}
+    <path d="M6.5 6.2c-1.3.5-2 1.7-2 3" stroke="#fff" strokeWidth="1.3" strokeLinecap="round" fill="none" opacity="0.8" />
+  </svg>
+);
+
 // Fixed positions so server and client render the same thing
-const FEATHERS = [
-  { left: '4%', size: 22, duration: 24, delay: -2 },
-  { left: '18%', size: 16, duration: 30, delay: -14 },
-  { left: '33%', size: 20, duration: 27, delay: -8 },
-  { left: '52%', size: 14, duration: 33, delay: -20 },
-  { left: '67%', size: 24, duration: 26, delay: -4 },
-  { left: '81%', size: 17, duration: 31, delay: -17 },
-  { left: '93%', size: 21, duration: 28, delay: -11 },
+const HEARTS = [
+  { left: '4%', size: 16, duration: 22, delay: -2, tone: 'text-blush-300/70' },
+  { left: '14%', size: 11, duration: 27, delay: -15, tone: 'text-blush-200' },
+  { left: '26%', size: 14, duration: 24, delay: -8, tone: 'text-blush-400/50' },
+  { left: '39%', size: 10, duration: 30, delay: -21, tone: 'text-blush-300/60' },
+  { left: '52%', size: 15, duration: 25, delay: -5, tone: 'text-blush-200' },
+  { left: '63%', size: 12, duration: 28, delay: -12, tone: 'text-blush-300/70' },
+  { left: '75%', size: 17, duration: 23, delay: -18, tone: 'text-blush-400/45' },
+  { left: '86%', size: 11, duration: 29, delay: -9, tone: 'text-blush-200' },
+  { left: '95%', size: 14, duration: 26, delay: -24, tone: 'text-blush-300/60' },
 ];
 
-export const FallingFeathers: React.FC<{ className?: string }> = ({ className = 'fixed' }) => (
+export const FallingHearts: React.FC<{ className?: string }> = ({ className = 'fixed' }) => (
   <div aria-hidden="true" className={`pointer-events-none inset-0 z-30 overflow-hidden ${className}`}>
-    {FEATHERS.map((f, i) => (
-      <Feather
+    {HEARTS.map((h, i) => (
+      <Heart
         key={i}
-        className="feather text-blush-300/45"
+        className={`falling ${h.tone}`}
         style={{
-          left: f.left,
-          width: f.size,
-          height: f.size * 3,
-          animationDuration: `${f.duration}s`,
-          animationDelay: `${f.delay}s`,
+          left: h.left,
+          width: h.size,
+          height: h.size,
+          animationDuration: `${h.duration}s`,
+          animationDelay: `${h.delay}s`,
         }}
       />
     ))}

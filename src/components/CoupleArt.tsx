@@ -1,8 +1,8 @@
 import React from 'react';
 
 // Animated cartoon couple for the opening card: groom in naval whites, bride in a white gown.
-const SKIN_GROOM = '#b07a55';
-const SKIN_BRIDE = '#bb8460';
+const SKIN_GROOM = '#cf9f7a';
+const SKIN_BRIDE = '#e2b493';
 const HAIR = '#2a1a14';
 const LINE = '#eadfe4';
 const GOLD = '#d4af37';
