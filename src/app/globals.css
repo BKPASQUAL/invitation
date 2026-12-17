@@ -9,10 +9,12 @@
   --color-blush-400: #e3a7b5;
   --color-blush-500: #d08c9c;
   --color-blush-600: #b56b7d;
+  --color-rose: #b06d79; /* names colour on the printed card */
   --color-ink: #6b3a48;
   --color-ink-soft: #8a6971;
 
-  --font-script: var(--font-pinyon), cursive;
+  --font-script: var(--font-alexbrush), cursive;
+  --font-trajan: var(--font-cinzel), Georgia, serif;
   --font-serif: var(--font-cormorant), Georgia, serif;
   --font-sans: var(--font-jost), system-ui, sans-serif;
 }

@@ -49,7 +49,7 @@ export async function drawInviteCard({
 }): Promise<Blob> {
   const css = getComputedStyle(document.documentElement);
   const family = (v: string, fallback: string) => css.getPropertyValue(v).trim() || fallback;
-  const script = family('--font-pinyon', 'cursive');
+  const script = family('--font-alexbrush', 'cursive');
   const serif = family('--font-cormorant', 'Georgia, serif');
   const sans = family('--font-jost', 'sans-serif');
 

@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import { CoupleArt } from './CoupleArt';
 import { motion } from 'framer-motion';
 import { wedding } from '@/data/wedding';
@@ -42,9 +43,10 @@ export const Cover: React.FC<{ onOpen: () => void; guestName?: string }> = ({ on
 
       <p className="text-[10px] uppercase tracking-[0.35em] text-ink-soft">Together with their families</p>
 
-      <h1 className="mt-4 font-script text-5xl leading-tight text-ink sm:text-6xl">{wedding.bride.name}</h1>
-      <p className="font-script text-3xl text-blush-500">&</p>
-      <h1 className="font-script text-5xl leading-tight text-ink sm:text-6xl">{wedding.groom.name}</h1>
+      {/* Names artwork taken from the printed card */}
+      <h1 className="mt-4">
+        <Image src="/images/names.png" alt={`${wedding.bride.name} & ${wedding.groom.name}`} width={1327} height={774} priority className="mx-auto h-auto w-48 sm:w-56" />
+      </h1>
 
       <p className="mt-3 font-serif text-base italic text-ink-soft">
         request the pleasure of your company at their marriage

@@ -1,16 +1,24 @@
 import type { Metadata, Viewport } from 'next';
-import { Pinyon_Script, Cormorant_Garamond, Jost } from 'next/font/google';
+import { Alex_Brush, Cinzel, Cormorant_Garamond, Jost } from 'next/font/google';
 import { wedding } from '@/data/wedding';
 import './globals.css';
 
-const pinyon = Pinyon_Script({
+const alexBrush = Alex_Brush({
   subsets: ['latin'],
   weight: '400',
-  variable: '--font-pinyon',
+  variable: '--font-alexbrush',
   display: 'swap',
 });
 
-const cormorant = Cormorant_Garamond({
+// Trajan-style capitals, as used for the "&" on the printed card
+const cinzel = Cinzel({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--font-cinzel',
+  display: 'swap',
+});
+
+const cormorant =Cormorant_Garamond({
   subsets: ['latin'],
   weight: ['400', '500', '600'],
   style: ['normal', 'italic'],
@@ -43,7 +51,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${pinyon.variable} ${cormorant.variable} ${jost.variable}`}>
+    <html lang="en" className={`${alexBrush.variable} ${cinzel.variable} ${cormorant.variable} ${jost.variable}`}>
       <body className="min-h-screen antialiased">{children}</body>
     </html>
   );

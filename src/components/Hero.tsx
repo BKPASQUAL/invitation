@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { CalendarDays, Mail } from 'lucide-react';
 import { wedding } from '@/data/wedding';
 import { buttonOutline, buttonSolid, calendarUrl, Reveal } from './ui';
@@ -48,8 +49,9 @@ const Countdown: React.FC = () => {
 export const Hero: React.FC<{ guestName: string }> = ({ guestName }) => (
   <section id="invite" className="relative scroll-mt-4 bg-gradient-to-b from-white via-blush-50 to-blush-100 px-4 pb-28 pt-20 text-center">
     <Reveal className="mx-auto max-w-2xl">
-      <h1 className="font-script text-5xl text-ink sm:text-7xl">
-        {wedding.bride.name} <span className="text-blush-500">&</span> {wedding.groom.name}
+      {/* Names artwork taken from the printed card */}
+      <h1>
+        <Image src="/images/names.png" alt={`${wedding.bride.name} & ${wedding.groom.name}`} width={1327} height={774} className="mx-auto h-auto w-56 sm:w-80" />
       </h1>
 
       {guestName && (
