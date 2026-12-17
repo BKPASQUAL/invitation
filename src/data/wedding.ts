@@ -6,12 +6,12 @@ export const wedding = {
     parents: 'Daughter of Mr. Thilak Senanayake & Mrs. Anoma Madarasinghe',
     // Circle photo. face = centre of the face as a fraction of the photo (0–1 across, 0–1 down),
     // zoom = how close to crop (1 = whole width), aspect = photo height ÷ width.
-    photo: { src: '/couple/bride-saree.jpg', face: [0.48, 0.37], zoom: 1.7, aspect: 1.5 },
+    photo: { src: '/couple/bride.jpg', face: [0.5, 0.33], zoom: 1.7, aspect: 1.5 },
   },
   groom: {
     name: 'Nawod',
     parents: 'Son of Mr. Anura Gamage & Mrs. Prema Aththanayake',
-    photo: { src: '/couple/groom-uniform.jpg', face: [0.465, 0.285], zoom: 2.0, aspect: 1.5 },
+    photo: { src: '/couple/groom.jpg', face: [0.48, 0.34], zoom: 1.5, aspect: 1.5 },
   },
 
   // Local time of the ceremony (used by the countdown and calendar link)
