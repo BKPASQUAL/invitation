@@ -9,6 +9,12 @@ import { buttonOutline, directionsUrl, Heart as SoftHeart, Reveal, Section, Sect
 /* ---------- Bride & Groom ---------- */
 
 type CirclePhoto = { src: string; face: number[]; zoom: number; aspect: number };
+type NameArt = { src: string; width: number; height: number };
+
+// A name drawn with the lettering from the printed card
+const NameImage: React.FC<{ name: string; art: NameArt; className: string }> = ({ name, art, className }) => (
+  <Image src={art.src} alt={name} width={art.width} height={art.height} className={`w-auto ${className}`} />
+);
 
 // Places the photo so the face sits in the middle of the circle, without leaving gaps at the edges
 const circleCrop = ({ face: [fx, fy], zoom, aspect }: CirclePhoto): React.CSSProperties => {
@@ -27,7 +33,7 @@ const circleCrop = ({ face: [fx, fy], zoom, aspect }: CirclePhoto): React.CSSPro
 
 const PersonCard: React.FC<{
   role: string;
-  person: { name: string; parents: string; photo: CirclePhoto };
+  person: { name: string; parents: string; nameArt: NameArt; photo: CirclePhoto };
 }> = ({ role, person }) => (
   <div className="flex flex-col items-center rounded-3xl border border-blush-200 bg-white px-6 py-10 text-center shadow-xl shadow-blush-100">
     <div className="relative h-36 w-36 overflow-hidden rounded-full border-4 border-white shadow-md ring-2 ring-blush-300">
@@ -42,7 +48,9 @@ const PersonCard: React.FC<{
       />
     </div>
     <p className="mt-6 text-[11px] uppercase tracking-[0.35em] text-blush-500">{role}</p>
-    <p className="mt-1 font-script text-5xl text-ink">{person.name}</p>
+    <h3 className="mt-3">
+      <NameImage name={person.name} art={person.nameArt} className="mx-auto h-12 sm:h-14" />
+    </h3>
     <p className="mt-3 text-sm font-medium text-ink-soft">{person.parents}</p>
   </div>
 );
@@ -147,8 +155,10 @@ export const Footer: React.FC = () => {
 
   return (
     <footer className="bg-blush-100 px-4 pb-32 pt-16 text-center">
-      <p className="font-script text-5xl text-ink">
-        {wedding.bride.name} <span className="text-blush-500">&</span> {wedding.groom.name}
+      <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-rose">
+        <NameImage name={wedding.bride.name} art={wedding.bride.nameArt} className="h-10 sm:h-14" />
+        <span className="font-trajan text-2xl sm:text-3xl">&amp;</span>
+        <NameImage name={wedding.groom.name} art={wedding.groom.nameArt} className="h-10 sm:h-14" />
       </p>
       <p className="mt-3 text-sm text-ink-soft">With love & the blessings of our families</p>
       <button type="button" onClick={share} className={`${buttonOutline} mt-7`}>

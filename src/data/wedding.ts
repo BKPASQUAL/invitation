@@ -6,11 +6,14 @@ export const wedding = {
     parents: 'Daughter of Mr. Thilak Senanayake & Mrs. Anoma Madarasinghe',
     // Circle photo. face = centre of the face as a fraction of the photo (0–1 across, 0–1 down),
     // zoom = how close to crop (1 = whole width), aspect = photo height ÷ width.
+    // Name lettering cut from the printed card (width/height = the image's pixel size)
+    nameArt: { src: '/images/name-chandula.png', width: 1022, height: 302 },
     photo: { src: '/couple/bride.jpg', face: [0.5, 0.33], zoom: 1.7, aspect: 1.5 },
   },
   groom: {
     name: 'Nawod',
     parents: 'Son of Mr. Anura Gamage & Mrs. Prema Aththanayake',
+    nameArt: { src: '/images/name-nawod.png', width: 908, height: 301 },
     photo: { src: '/couple/groom.jpg', face: [0.48, 0.34], zoom: 1.5, aspect: 1.5 },
   },
 
