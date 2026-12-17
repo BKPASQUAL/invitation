@@ -107,7 +107,7 @@ export const SectionTitle: React.FC<{ eyebrow?: string; title: string; subtitle?
     {subtitle && <p className="mt-2 text-sm text-ink-soft">{subtitle}</p>}
     <div className="mx-auto mt-5 flex w-32 items-center gap-2">
       <span className="h-px flex-1 bg-blush-300" />
-      <Feather className="h-5 w-2.5 rotate-45 text-blush-300" />
+      <Heart className="h-3.5 w-3.5 text-blush-400" />
       <span className="h-px flex-1 bg-blush-300" />
     </div>
   </Reveal>
