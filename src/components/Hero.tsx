@@ -49,9 +49,9 @@ const Countdown: React.FC = () => {
 export const Hero: React.FC<{ guestName: string }> = ({ guestName }) => (
   <section id="invite" className="relative scroll-mt-4 bg-gradient-to-b from-white via-blush-50 to-blush-100 px-4 pb-28 pt-20 text-center">
     <Reveal className="mx-auto max-w-2xl">
-      {/* Names artwork taken from the printed card */}
+      {/* CN monogram picture, used exactly as supplied */}
       <h1>
-        <Image src="/images/names.png" alt={`${wedding.bride.name} & ${wedding.groom.name}`} width={1327} height={774} className="mx-auto h-auto w-56 sm:w-80" />
+        <Image src="/images/cn-glow.png" alt={`${wedding.bride.name} & ${wedding.groom.name}`} width={1536} height={1024} className="mx-auto h-auto w-64 rounded-2xl sm:w-96" />
       </h1>
 
       {guestName && (
