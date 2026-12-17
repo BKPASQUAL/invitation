@@ -49,7 +49,7 @@ const PersonCard: React.FC<{
 
 export const Couple: React.FC = () => (
   <Section id="couple">
-    <SectionTitle eyebrow="With the blessings of" title="The Bride & Groom" />
+    <SectionTitle title="The Bride & Groom" />
     <Reveal className="relative grid gap-6 sm:grid-cols-2">
       <PersonCard role="The Bride" person={wedding.bride} />
       <PersonCard role="The Groom" person={wedding.groom} />
