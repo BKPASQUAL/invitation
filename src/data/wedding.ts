@@ -41,10 +41,9 @@ export const wedding = {
   ] as { src: string; caption?: string; focus?: string }[],
 
   events: [
-    { time: '9:00 AM', title: 'Arrival of Guests', note: 'Welcome drinks at the reception hall' },
-    { time: '9:30 AM', title: 'Poruwa Ceremony', note: 'The auspicious Poruwa ritual' },
-    { time: '10:30 AM', title: 'Registration', note: 'Signing of the marriage register' },
-    { time: '12:30 PM', title: 'Wedding Lunch', note: 'Lunch and celebrations' },
+    { time: '10:00 AM', title: 'Arrival of Guests', note: 'Welcome drinks at the reception hall' },
+    { time: '10:32 AM', title: 'Poruwa Ceremony', note: 'The auspicious Poruwa ritual' },
+    { time: '11:32 AM', title: 'Registration', note: 'Signing of the marriage register' },
   ],
 
   venue: {
