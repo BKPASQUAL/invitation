@@ -11,7 +11,7 @@ export const wedding = {
   groom: {
     name: 'Nawod',
     parents: 'Son of Mr. Anura Gamage & Mrs. Prema Aththanayake',
-    photo: { src: '/couple/groom-uniform.jpg', face: [0.46, 0.31], zoom: 1.7, aspect: 1.5 },
+    photo: { src: '/couple/groom-uniform.jpg', face: [0.465, 0.285], zoom: 2.0, aspect: 1.5 },
   },
 
   // Local time of the ceremony (used by the countdown and calendar link)
