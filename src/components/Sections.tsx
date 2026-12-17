@@ -77,7 +77,6 @@ export const Events: React.FC = () => (
               <div className="flex-1 rounded-2xl border border-blush-200 bg-white p-5 shadow-sm">
                 <p className="text-xs uppercase tracking-[0.25em] text-blush-600">{e.time}</p>
                 <p className="mt-1 font-serif text-2xl text-ink">{e.title}</p>
-                <p className="mt-1 text-sm text-ink-soft">{e.note}</p>
               </div>
             </div>
           </Reveal>

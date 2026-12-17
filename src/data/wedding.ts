@@ -19,7 +19,7 @@ export const wedding = {
   dateLabel: 'Thursday, 11 February 2027',
   dateShort: '11 · 02 · 2027',
   ceremonyTime: '10.00 AM',
-  rsvpBy: '25 January 2027',
+  rsvpBy: '20 January 2027',
 
   // Picture shown when the invitation link is shared (e.g. WhatsApp preview)
   coverImage: '/memories/memory-7.jpg',
@@ -41,9 +41,9 @@ export const wedding = {
   ] as { src: string; caption?: string; focus?: string }[],
 
   events: [
-    { time: '10:00 AM', title: 'Arrival of Guests', note: 'Welcome drinks at the reception hall' },
-    { time: '10:32 AM', title: 'Poruwa Ceremony', note: 'The auspicious Poruwa ritual' },
-    { time: '11:32 AM', title: 'Registration', note: 'Signing of the marriage register' },
+    { time: '10:00 AM', title: 'Arrival of Guests' },
+    { time: '10:32 AM', title: 'Poruwa Ceremony' },
+    { time: '11:32 AM', title: 'Registration' },
   ],
 
   venue: {
