@@ -67,7 +67,7 @@ export const Hero: React.FC<{ guestName: string }> = ({ guestName }) => (
       </p>
 
       <p className="mt-5 text-xs font-medium uppercase tracking-[0.25em] text-ink">
-        {wedding.dateLabel} · From {wedding.ceremonyTime} Onwards
+        {wedding.dateLabel}
       </p>
 
       <div className="mt-8">
