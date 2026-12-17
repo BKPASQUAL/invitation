@@ -4,7 +4,7 @@ import React from 'react';
 import { Heart, MapPin, Phone } from 'lucide-react';
 import Image from 'next/image';
 import { wedding } from '@/data/wedding';
-import { buttonOutline, directionsUrl, Feather, Reveal, Section, SectionTitle } from './ui';
+import { buttonOutline, directionsUrl, Heart as SoftHeart, Reveal, Section, SectionTitle } from './ui';
 
 /* ---------- Bride & Groom ---------- */
 
@@ -72,7 +72,7 @@ export const Events: React.FC = () => (
           <Reveal key={e.title} delay={i * 0.08}>
             <div className="relative flex gap-5">
               <span className="relative z-10 mt-5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-blush-300 bg-white">
-                <Feather className="h-5 w-2 text-blush-300" />
+                <SoftHeart className="h-4 w-4 text-blush-400" />
               </span>
               <div className="flex-1 rounded-2xl border border-blush-200 bg-white p-5 shadow-sm">
                 <p className="text-xs uppercase tracking-[0.25em] text-blush-600">{e.time}</p>

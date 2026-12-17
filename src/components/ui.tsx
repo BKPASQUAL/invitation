@@ -38,7 +38,7 @@ export const Feather: React.FC<{ className?: string; style?: React.CSSProperties
 
 /* ---------- Falling hearts ---------- */
 
-const Heart: React.FC<{ className?: string; style?: React.CSSProperties }> = ({ className, style }) => (
+export const Heart: React.FC<{ className?: string; style?: React.CSSProperties }> = ({ className, style }) => (
   <svg viewBox="0 0 24 22" className={className} style={style} aria-hidden="true">
     <path
       d="M12 21s-7.5-4.7-10-9.3C.2 8.3 1.8 3.5 6.2 2.6 8.8 2.1 10.8 3.4 12 5.3c1.2-1.9 3.2-3.2 5.8-2.7 4.4.9 6 5.7 4.2 9.1C19.5 16.3 12 21 12 21Z"
