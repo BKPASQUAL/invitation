@@ -6,7 +6,7 @@ export const wedding = {
     parents: 'Daughter of Mr. & Mrs. Senanayake',
     // Circle photo. face = centre of the face as a fraction of the photo (0–1 across, 0–1 down),
     // zoom = how close to crop (1 = whole width), aspect = photo height ÷ width.
-    photo: { src: '/couple/bride.jpg', face: [0.5, 0.225], zoom: 2.2, aspect: 1.5 },
+    photo: { src: '/couple/bride-2.jpg', face: [0.51, 0.29], zoom: 1.5, aspect: 1.5 },
   },
   groom: {
     name: 'Nawod',
