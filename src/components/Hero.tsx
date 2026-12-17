@@ -47,7 +47,7 @@ const Countdown: React.FC = () => {
 };
 
 export const Hero: React.FC<{ guestName: string }> = ({ guestName }) => (
-  <section id="invite" className="relative scroll-mt-4 bg-gradient-to-b from-white via-blush-50 to-blush-100 px-4 pb-28 pt-20 text-center">
+  <section id="invite" className="relative scroll-mt-4 bg-gradient-to-b from-white via-blush-50 to-blush-100 px-4 pb-28 pt-10 text-center">
     <Reveal className="mx-auto max-w-2xl">
       {/* CN monogram picture, used exactly as supplied */}
       <h1>
