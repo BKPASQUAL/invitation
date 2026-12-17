@@ -131,7 +131,7 @@ export async function drawInviteCard({
 
   // Date and place
   text(wedding.dateLabel.toUpperCase(), 945, `500 30px ${sans}`, BLUSH_600, 5);
-  text(`Ceremony ${wedding.ceremonyTime} · ${wedding.venue.name}`, 1008, `500 42px ${serif}`, INK);
+  text(`From ${wedding.ceremonyTime} Onwards · ${wedding.venue.name}`, 1008, `500 42px ${serif}`, INK);
   text(wedding.venue.address, 1052, `26px ${sans}`, INK_SOFT, 1);
 
   // Cartoon couple

@@ -18,7 +18,7 @@ export const wedding = {
   date: '2027-02-11T10:00:00+05:30',
   dateLabel: 'Thursday, 11 February 2027',
   dateShort: '11 · 02 · 2027',
-  ceremonyTime: '10:00 AM',
+  ceremonyTime: '10.00 AM',
   rsvpBy: '25 January 2027',
 
   // Picture shown when the invitation link is shared (e.g. WhatsApp preview)
