@@ -31,12 +31,11 @@ export const wedding = {
   // Put your photos in public/memories/ and list them here in order.
   // caption and focus (which part of the photo to keep in view, e.g. 'center top') are optional.
   memories: [
-    { src: '/memories/memory-8.jpg', caption: 'Where it all began', focus: '50% 35%' },
+    { src: '/memories/memory-5.jpg', caption: 'Where it all began', focus: '50% 40%' },
     { src: '/memories/memory-1.jpg', focus: '55% 40%' },
     { src: '/memories/memory-2.jpg', focus: '50% 40%' },
     { src: '/memories/memory-3.jpg', focus: '50% 45%' },
     { src: '/memories/memory-4.jpg', focus: '55% 50%' },
-    { src: '/memories/memory-5.jpg', focus: '50% 40%' },
     { src: '/memories/memory-6.jpg', focus: '55% 40%' },
     { src: '/memories/memory-7.jpg', focus: '50% 35%' },
   ] as { src: string; caption?: string; focus?: string }[],
