@@ -32,12 +32,12 @@ export const wedding = {
   // caption and focus (which part of the photo to keep in view, e.g. 'center top') are optional.
   memories: [
     { src: '/memories/memory-10.jpg', focus: '45% 55%' },
-    { src: '/memories/memory-1.jpg', focus: '55% 40%' },
-    { src: '/memories/memory-2.jpg', focus: '50% 40%' },
+    { src: '/memories/memory-5.jpg', focus: '50% 40%' },
     { src: '/memories/memory-3.jpg', focus: '50% 45%' },
-    { src: '/memories/memory-4.jpg', focus: '55% 50%' },
+    { src: '/memories/memory-11.jpg', focus: '50% 40%' },
     { src: '/memories/memory-6.jpg', focus: '55% 40%' },
-    { src: '/memories/memory-7.jpg', focus: '50% 35%' },
+    { src: '/memories/memory-4.jpg', focus: '55% 50%' },
+    { src: '/memories/memory-2.jpg', focus: '50% 40%' },
   ] as { src: string; caption?: string; focus?: string }[],
 
   events: [
