@@ -36,6 +36,7 @@ export const Rsvp: React.FC<{ guestName: string }> = ({ guestName }) => {
       <div className="mx-auto max-w-md">
         <SectionTitle
           eyebrow={`Kindly respond by ${wedding.rsvpBy}`}
+          eyebrowClass="font-semibold text-[#9c4a5d]"
           title="Will You Join Us?"
           subtitle="Your reply reaches the family straight away"
         />

@@ -96,13 +96,14 @@ export const Section: React.FC<{
   </section>
 );
 
-export const SectionTitle: React.FC<{ eyebrow?: string; title: string; subtitle?: string }> = ({
+export const SectionTitle: React.FC<{ eyebrow?: string; eyebrowClass?: string; title: string; subtitle?: string }> = ({
   eyebrow,
+  eyebrowClass = 'text-blush-500',
   title,
   subtitle,
 }) => (
   <Reveal className="mb-12 text-center">
-    {eyebrow && <p className="mb-3 text-[11px] uppercase tracking-[0.35em] text-blush-500">{eyebrow}</p>}
+    {eyebrow && <p className={`mb-3 text-[11px] uppercase tracking-[0.35em] ${eyebrowClass}`}>{eyebrow}</p>}
     <h2 className="font-serif text-3xl font-medium uppercase tracking-wide text-ink sm:text-4xl">{title}</h2>
     {subtitle && <p className="mt-2 text-sm text-ink-soft">{subtitle}</p>}
     <div className="mx-auto mt-5 flex w-32 items-center gap-2">
