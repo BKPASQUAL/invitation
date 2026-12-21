@@ -9,7 +9,7 @@ import { buttonOutline, directionsUrl, Heart as SoftHeart, Reveal, Section, Sect
 /* ---------- Bride & Groom ---------- */
 
 type CirclePhoto = { src: string; face: number[]; zoom: number; aspect: number };
-type NameArt = { src: string; width: number; height: number };
+type NameArt = { src: string; width: number; height: number; shift?: number };
 
 // A name drawn with the lettering from the printed card
 const NameImage: React.FC<{ name: string; art: NameArt; className: string }> = ({ name, art, className }) => (
@@ -47,8 +47,9 @@ const PersonCard: React.FC<{
         style={circleCrop(person.photo)}
       />
     </div>
-    <p className="mt-6 text-[11px] uppercase tracking-[0.35em] text-blush-500">{role}</p>
-    <h3 className="mt-3">
+    {/* The left padding balances the letter-spacing after the last letter */}
+    <p className="mt-6 pl-[0.35em] text-[11px] uppercase tracking-[0.35em] text-blush-500">{role}</p>
+    <h3 className="mt-3 w-fit" style={{ transform: `translateX(${person.nameArt.shift ?? 0}%)` }}>
       <NameImage name={person.name} art={person.nameArt} className="mx-auto h-12 sm:h-14" />
     </h3>
     <p className="mt-3 text-sm font-medium text-ink-soft">{person.parents}</p>

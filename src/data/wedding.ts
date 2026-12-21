@@ -13,7 +13,8 @@ export const wedding = {
   groom: {
     name: 'Nawod',
     parents: 'Son of Mr. Anura Gamage & Mrs. Prema Aththanayake',
-    nameArt: { src: '/images/name-nawod.png', width: 908, height: 301 },
+    // shift = nudge left/right in % of its width, so the letters look centred despite the N's long curl
+    nameArt: { src: '/images/name-nawod.png', width: 908, height: 301, shift: -4 },
     photo: { src: '/couple/groom.jpg', face: [0.48, 0.34], zoom: 1.5, aspect: 1.5 },
   },
 
@@ -59,8 +60,8 @@ export const wedding = {
   rsvpWhatsApp: '94770000000',
 
   contacts: [
-    { label: "Bride's family", phone: '+94 77 595 3951' },
-    { label: "Groom's family", phone: '+94 71 493 5658' },
+    { label: 'Bride', phone: '+94 77 595 3951' },
+    { label: 'Groom', phone: '+94 71 493 5658' },
   ],
 };
 

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Alex_Brush, Cinzel, Cormorant_Garamond, Jost } from 'next/font/google';
+import { Alex_Brush, Cinzel, Cormorant_Garamond, Great_Vibes, Jost } from 'next/font/google';
 import { wedding } from '@/data/wedding';
 import './globals.css';
 
@@ -7,6 +7,14 @@ const alexBrush = Alex_Brush({
   subsets: ['latin'],
   weight: '400',
   variable: '--font-alexbrush',
+  display: 'swap',
+});
+
+// Guest names: closest match to the lettering on the printed card
+const greatVibes = Great_Vibes({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--font-greatvibes',
   display: 'swap',
 });
 
@@ -51,7 +59,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${alexBrush.variable} ${cinzel.variable} ${cormorant.variable} ${jost.variable}`}>
+    <html lang="en" className={`${alexBrush.variable} ${greatVibes.variable} ${cinzel.variable} ${cormorant.variable} ${jost.variable}`}>
       <body className="min-h-screen antialiased">{children}</body>
     </html>
   );

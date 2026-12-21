@@ -57,7 +57,7 @@ export const Hero: React.FC<{ guestName: string }> = ({ guestName }) => (
       {guestName && (
         <div className="mt-8">
           <p className="text-[11px] uppercase tracking-[0.35em] text-blush-500">An invitation for</p>
-          <p className="mt-2 font-script text-4xl text-ink sm:text-5xl">{guestName}</p>
+          <p className="mt-2 break-words font-guest text-5xl leading-tight text-ink sm:text-6xl">{guestName}</p>
         </div>
       )}
 
