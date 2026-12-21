@@ -3,7 +3,7 @@
 import { cookies } from 'next/headers';
 import { checkLogin, makeSession, readSession, SESSION_COOKIE, SESSION_DAYS } from '@/lib/adminAuth';
 import { changeGuests, readGuests } from '@/lib/guestStore';
-import type { Guest } from '@/lib/guestTypes';
+import { MAX_NAME, MAX_WISHES, type Guest, type Reply } from '@/lib/guestTypes';
 
 /* ---------- Login ---------- */
 
@@ -35,7 +35,7 @@ async function signedInUser() {
 }
 
 const text = (v: unknown, max: number) => String(v ?? '').trim().slice(0, max);
-const nameOf = (v: unknown) => text(v, 60);
+const nameOf = (v: unknown) => text(v, MAX_NAME);
 const phoneOf = (v: unknown) => text(v, 30);
 
 const sent = (g: Guest, user: string): Guest => ({
@@ -84,6 +84,16 @@ export async function removeGuest(id: string) {
   return changeGuests((list) => list.filter((g) => g.id !== id));
 }
 
+const replyOf = (r: Partial<Reply> | undefined): Reply | undefined =>
+  r && typeof r.attending === 'boolean'
+    ? {
+        attending: r.attending,
+        message: text(r.message, MAX_WISHES) || undefined,
+        name: nameOf(r.name) || undefined,
+        at: Number(r.at) > 0 ? Number(r.at) : Date.now(),
+      }
+    : undefined;
+
 // Adds guests from a downloaded CSV or from the old browser-only list. Names already on the list are skipped.
 export async function importGuests(input: Partial<Guest>[]) {
   const user = await signedInUser();
@@ -100,6 +110,7 @@ export async function importGuests(input: Partial<Guest>[]) {
         sentAt: has ? sentAt : undefined,
         sentBy: has ? text(g.sentBy, 30) || undefined : undefined,
         sentTimes: has ? Math.max(1, Math.min(999, Number(g.sentTimes) || 1)) : undefined,
+        reply: replyOf(g.reply),
       };
     })
     .filter((g) => g.name);

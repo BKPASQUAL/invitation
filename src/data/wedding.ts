@@ -56,9 +56,8 @@ export const wedding = {
     mapQuery: 'Monarch Imperial, Sri Jayawardenepura Kotte, Sri Lanka',
   },
 
-  // RSVP replies are sent to this WhatsApp number (digits only, with country code)
-  rsvpWhatsApp: '94770000000',
-
+  // Shown in Contact Us, and guests choose one of these to send their RSVP to on WhatsApp.
+  // Always include the country code (+94).
   contacts: [
     { label: 'Bride', phone: '+94 77 595 3951' },
     { label: 'Groom', phone: '+94 71 493 5658' },

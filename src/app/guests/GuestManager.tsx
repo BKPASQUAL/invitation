@@ -40,7 +40,16 @@ import {
 
 // The guest list is saved on the server as a JSON file, so it's the same on every device.
 
-type Filter = 'all' | 'todo' | 'sent';
+type Filter = 'all' | 'todo' | 'sent' | 'yes' | 'no' | 'waiting';
+
+const inFilter: Record<Filter, (g: Guest) => boolean> = {
+  all: () => true,
+  todo: (g) => !g.sentAt,
+  sent: (g) => !!g.sentAt,
+  yes: (g) => g.reply?.attending === true,
+  no: (g) => g.reply?.attending === false,
+  waiting: (g) => !g.reply,
+};
 
 const SAVE_ERROR = 'Could not save. Please check your internet and try again. If it keeps happening, log out and log in again.';
 
@@ -127,6 +136,10 @@ const downloadBlob = (blob: Blob, name: string) => {
 
 const csvCell = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
 
+// Guests type names and wishes themselves: keep each on one line, and stop a spreadsheet
+// from running text that starts like a formula
+const typedText = (v: string) => v.replace(/\s*[\r\n]+\s*/g, ' ').replace(/^(?=[=+\-@])/, "'");
+
 const shortDate = (t: number) =>
   new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
@@ -189,6 +202,7 @@ const ConfirmRemove: React.FC<{ guest: Guest; saving: boolean; onConfirm: () => 
       <p className="mt-2 text-sm text-ink-soft">
         <span className="font-serif text-lg text-ink">{guest.name}</span> will be taken off your guest list.
         {guest.sentAt && ' If they already have the link, it will still open.'}
+        {guest.reply && ' Their reply will be removed too.'}
       </p>
       <div className="mt-6 grid grid-cols-2 gap-3">
         <button type="button" autoFocus onClick={onClose} className={buttonOutline}>
@@ -228,6 +242,30 @@ const StatusPill: React.FC<{ g: Guest }> = ({ g }) =>
       <Heart className="h-3 w-3" /> To send
     </span>
   );
+
+// What the guest answered on the invitation
+const ReplyPill: React.FC<{ g: Guest }> = ({ g }) => {
+  if (!g.reply) return <span className="whitespace-nowrap text-[11px] text-ink-soft">No reply yet</span>;
+  const yes = g.reply.attending;
+  return (
+    <span
+      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-medium ring-1 ${
+        yes ? 'bg-green-50 text-green-700 ring-green-200' : 'bg-red-50 text-red-700 ring-red-200'
+      }`}
+    >
+      {yes ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />} {yes ? 'Coming' : 'Not coming'}
+    </span>
+  );
+};
+
+const ReplyDetails: React.FC<{ g: Guest }> = ({ g }) =>
+  g.reply ? (
+    <div className="mt-1 space-y-1 text-[11px] text-ink-soft">
+      <p>{shortDate(g.reply.at)}</p>
+      {g.reply.name && <p className="wrap-anywhere">Replied as {g.reply.name}</p>}
+      {g.reply.message && <p className="whitespace-pre-line wrap-anywhere text-xs text-ink">“{g.reply.message}”</p>}
+    </div>
+  ) : null;
 
 /* ---------- Card preview & share ---------- */
 
@@ -398,7 +436,7 @@ export function GuestManager({
     const q = query.trim().toLowerCase();
     return guests
       .map((g, i) => ({ g, no: guests.length - i }))
-      .filter(({ g }) => (filter === 'all' ? true : filter === 'sent' ? !!g.sentAt : !g.sentAt))
+      .filter(({ g }) => inFilter[filter](g))
       .filter(({ g }) => !q || g.name.toLowerCase().includes(q) || g.phone.replace(/\D/g, '').includes(q.replace(/\D/g, '') || '\0'));
   }, [guests, query, filter]);
 
@@ -460,14 +498,18 @@ export function GuestManager({
 
   const download = () => {
     const rows = [
-      ['Name', 'Phone', 'Link', 'Added by', 'Sent', 'Sent by'],
+      ['Name', 'Phone', 'Link', 'Added by', 'Sent', 'Sent by', 'Reply', 'Wishes', 'Replied', 'Replied as'],
       ...guests.map((g) => [
-        g.name,
+        typedText(g.name),
         g.phone,
         linkFor(g),
         g.addedBy ?? '',
         g.sentAt ? new Date(g.sentAt).toISOString() : '',
         g.sentBy ?? '',
+        g.reply ? (g.reply.attending ? 'Coming' : 'Not coming') : '',
+        typedText(g.reply?.message ?? ''),
+        g.reply ? new Date(g.reply.at).toISOString() : '',
+        typedText(g.reply?.name ?? ''),
       ]),
     ];
     const csv = rows.map((r) => r.map(csvCell).join(',')).join('\n');
@@ -481,7 +523,7 @@ export function GuestManager({
     if (!file) return;
     const [first, ...lines] = (await file.text()).replace(/^﻿/, '').split(/\r?\n/);
     const cells = (line: string) =>
-      [...line.matchAll(/"((?:[^"]|"")*)"|([^,]+)/g)].map((m) => (m[1] ?? m[2] ?? '').replace(/""/g, '"'));
+      [...line.matchAll(/"((?:[^"]|"")*)"|([^,]+)/g)].map((m) => (m[1] ?? m[2] ?? '').replace(/""/g, '"').replace(/^'(?=[=+\-@])/, ''));
     const header = cells(first ?? '');
     const loaded: Partial<Guest>[] = lines
       .map(cells)
@@ -489,7 +531,7 @@ export function GuestManager({
       .map((c) => {
         // Older lists had a "Guests" column after the name
         const old = /guests/i.test(header[1] ?? '');
-        const [phone, , addedBy, sent, sentBy] = old ? c.slice(2) : c.slice(1);
+        const [phone, , addedBy, sent, sentBy, reply, message, replied, repliedAs] = old ? c.slice(2) : c.slice(1);
         const sentAt = sent ? Date.parse(sent) : NaN;
         return {
           name: c[0].trim(),
@@ -497,6 +539,7 @@ export function GuestManager({
           addedBy: addedBy || undefined,
           sentAt: Number.isFinite(sentAt) ? sentAt : undefined,
           sentBy: sentBy || undefined,
+          reply: reply ? { attending: reply === 'Coming', message, name: repliedAs, at: Date.parse(replied) || Date.now() } : undefined,
         };
       });
     // Names already on the list are skipped
@@ -574,10 +617,14 @@ export function GuestManager({
     </div>
   );
 
-  const filters: { id: Filter; label: string; n: number }[] = [
-    { id: 'all', label: 'All', n: guests.length },
-    { id: 'todo', label: 'To send', n: guests.length - sentCount },
-    { id: 'sent', label: 'Sent', n: sentCount },
+  const count = (id: Filter) => guests.filter(inFilter[id]).length;
+  const filters: { id: Filter; label: string }[] = [
+    { id: 'all', label: 'All' },
+    { id: 'todo', label: 'To send' },
+    { id: 'sent', label: 'Sent' },
+    { id: 'yes', label: 'Coming' },
+    { id: 'no', label: 'Not coming' },
+    { id: 'waiting', label: 'No reply' },
   ];
 
   return (
@@ -655,6 +702,12 @@ export function GuestManager({
           </div>
         )}
 
+        <div className="mx-auto mt-4 grid max-w-xl grid-cols-3 gap-3">
+          <Stat label="Coming" value={count('yes')} tone="text-green-600" />
+          <Stat label="Not coming" value={count('no')} tone="text-red-600" />
+          <Stat label="No reply" value={count('waiting')} tone="text-ink" />
+        </div>
+
         {/* Add a guest */}
         <form
           onSubmit={add}
@@ -684,8 +737,8 @@ export function GuestManager({
         </form>
 
         {/* Search, filter, backup */}
-        <div className="mt-8 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="mt-8 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-center">
             <div className="relative">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-blush-400" />
               <input
@@ -693,10 +746,10 @@ export function GuestManager({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search name or number"
                 aria-label="Search guests"
-                className="w-full rounded-full border border-blush-200 bg-white py-2 pl-10 pr-4 text-sm text-ink outline-none focus:border-blush-400 focus:ring-2 focus:ring-blush-100 sm:w-64"
+                className="w-full rounded-full border border-blush-200 bg-white py-2 pl-10 pr-4 text-sm text-ink outline-none focus:border-blush-400 focus:ring-2 focus:ring-blush-100 md:w-52"
               />
             </div>
-            <div className="flex gap-1 rounded-full border border-blush-200 bg-white p-1" role="tablist" aria-label="Show">
+            <div className="flex flex-wrap gap-1 rounded-3xl border border-blush-200 bg-white p-1 md:rounded-full" role="tablist" aria-label="Show">
               {filters.map((f) => (
                 <button
                   key={f.id}
@@ -708,7 +761,7 @@ export function GuestManager({
                     filter === f.id ? 'bg-blush-500 text-white shadow' : 'text-ink-soft hover:bg-blush-50'
                   }`}
                 >
-                  {f.label} <span className="opacity-70">{f.n}</span>
+                  {f.label} <span className="opacity-70">{count(f.id)}</span>
                 </button>
               ))}
             </div>
@@ -740,6 +793,7 @@ export function GuestManager({
                     <th className="px-4 py-3 font-medium">Guest</th>
                     <th className="px-4 py-3 font-medium">Invitation link</th>
                     <th className="px-4 py-3 font-medium">Status</th>
+                    <th className="px-4 py-3 font-medium">Reply</th>
                     <th className="px-4 py-3 text-right font-medium">Send</th>
                     <th className="px-4 py-3 text-right font-medium">More</th>
                   </tr>
@@ -760,8 +814,12 @@ export function GuestManager({
                           </div>
                         </div>
                       </td>
-                      <td className="w-64 px-4 py-3">{linkBox(g)}</td>
+                      <td className="w-52 px-4 py-3">{linkBox(g)}</td>
                       <td className="px-4 py-3">{statusInfo(g)}</td>
+                      <td className="max-w-52 px-4 py-3">
+                        <ReplyPill g={g} />
+                        <ReplyDetails g={g} />
+                      </td>
                       <td className="px-4 py-3 text-right">{sendButton(g)}</td>
                       <td className="px-4 py-3">
                         <div className="flex justify-end">{tools(g)}</div>
@@ -789,6 +847,10 @@ export function GuestManager({
                       </p>
                     </div>
                     <StatusPill g={g} />
+                  </div>
+                  <div className="mt-3 rounded-2xl bg-blush-50 px-3 py-2">
+                    <ReplyPill g={g} />
+                    <ReplyDetails g={g} />
                   </div>
                   <div className="mt-3">{linkBox(g)}</div>
                   <div className="mt-3 flex items-center justify-between gap-2">
