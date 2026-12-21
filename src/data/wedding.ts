@@ -56,11 +56,11 @@ export const wedding = {
     mapQuery: 'Monarch Imperial, Sri Jayawardenepura Kotte, Sri Lanka',
   },
 
-  // Shown in Contact Us, and guests choose one of these to send their RSVP to on WhatsApp.
+  // Shown in Contact Us.
   // Always include the country code (+94).
   contacts: [
-    { label: 'Bride', phone: '+94 77 595 3951' },
-    { label: 'Groom', phone: '+94 71 493 5658' },
+    { label: 'Chandula', phone: '+94 77 595 3951' },
+    { label: 'Nawod', phone: '+94 71 493 5658' },
   ],
 };
 

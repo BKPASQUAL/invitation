@@ -73,7 +73,7 @@ export const Couple: React.FC = () => (
 
 export const Events: React.FC = () => (
   <Section id="events">
-    <SectionTitle eyebrow="Join us in celebration" title="The Wedding Day" subtitle={wedding.dateLabel} />
+    <SectionTitle eyebrow="Join us in celebration" title="Our Wedding Day" subtitle={wedding.dateLabel} />
     <div className="relative mx-auto max-w-xl">
       <span className="absolute bottom-6 left-[1.15rem] top-6 w-px bg-blush-300" />
       <div className="space-y-5">

@@ -5,7 +5,7 @@ import { Check, CheckCheck, Loader2, Send } from 'lucide-react';
 import { saveReply } from '@/app/rsvpActions';
 import { wedding } from '@/data/wedding';
 import { MAX_NAME, MAX_WISHES } from '@/lib/guestTypes';
-import { buttonOutline, buttonSolid, Reveal, SectionTitle } from './ui';
+import { buttonSolid, Reveal, SectionTitle } from './ui';
 
 // Circle that shows a tick when its answer is chosen
 const Tick: React.FC<{ on: boolean }> = ({ on }) => (
@@ -28,29 +28,14 @@ export const Rsvp: React.FC<{ guestName: string }> = ({ guestName }) => {
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (status === 'saving') return;
-    // WhatsApp buttons carry a phone number; "Send reply" has none and only saves on the site
-    const button = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
-    const phone = (button?.value ?? '').replace(/\D/g, '');
-
     setStatus('saving');
-    // A slow or failed save must not stop the guest from replying on WhatsApp
+    // Don't leave the guest waiting forever on a bad connection
     const tooSlow = new Promise<{ ok: boolean }>((done) => setTimeout(() => done({ ok: false }), 12000));
     const { ok } = await Promise.race([
       saveReply({ linkName: guestName, name, attending, message }).catch(() => ({ ok: false })),
       tooSlow,
     ]);
     setStatus(ok ? 'saved' : 'failed');
-    if (!phone) return;
-
-    const lines = [
-      `RSVP – ${wedding.bride.name} & ${wedding.groom.name}`,
-      `Name: ${name.trim()}`,
-      attending ? 'Attending: Yes' : 'Attending: Sorry, can’t make it',
-      message.trim() && `Wishes: ${message.trim()}`,
-    ].filter(Boolean);
-    const url = `https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}`;
-    // Same tab, so pop-up blockers can't stop it (on phones this opens the WhatsApp app)
-    window.location.href = url;
   };
 
   // Changing an answer means it has to be sent again
@@ -74,7 +59,7 @@ export const Rsvp: React.FC<{ guestName: string }> = ({ guestName }) => {
           eyebrow={`Kindly respond by ${wedding.rsvpBy}`}
           eyebrowClass="font-semibold text-[#9c4a5d]"
           title="Will You Join Us?"
-          subtitle="Your reply reaches the family straight away"
+          subtitle="Your reply reaches us straight away"
         />
         <Reveal>
           <form onSubmit={submit} className="space-y-5">
@@ -110,20 +95,9 @@ export const Rsvp: React.FC<{ guestName: string }> = ({ guestName }) => {
               )}
               {status === 'failed' && (
                 <p className="rounded-xl bg-red-50 px-4 py-3 text-center text-sm text-red-700 ring-1 ring-red-200">
-                  Sorry, your reply could not be saved. Please try again, or send it on WhatsApp below.
+                  Sorry, your reply could not be saved. Please try again.
                 </p>
               )}
-            </div>
-
-            <div>
-              <p className={`${label} text-center`}>Or reply on WhatsApp</p>
-              <div className="grid grid-cols-2 gap-3">
-                {wedding.contacts.map((c) => (
-                  <button key={c.phone} type="submit" value={c.phone} disabled={status === 'saving'} className={`${buttonOutline} whitespace-nowrap px-3! disabled:opacity-60`}>
-                    <Send className="h-4 w-4 shrink-0 text-green-600" /> Send to {c.label}
-                  </button>
-                ))}
-              </div>
             </div>
           </form>
         </Reveal>
