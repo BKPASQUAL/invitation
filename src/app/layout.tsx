@@ -48,7 +48,7 @@ export const metadata: Metadata = {
   description: `You are invited to celebrate the wedding of ${names}.`,
   openGraph: {
     title: `${names} — Wedding Invitation`,
-    description: `Join us on ${wedding.dateLabel} at ${wedding.venue.name}.`,
+    description: `You are invited to celebrate the wedding of ${names}.`,
     images: [wedding.coverImage],
   },
 };

@@ -14,10 +14,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const couple = `${wedding.bride.name} & ${wedding.groom.name}`;
   return {
     title: `${guest}, you're invited — ${couple}`,
-    description: `Dear ${guest}, you are warmly invited to the wedding of ${couple} on ${wedding.dateLabel}.`,
+    description: `Dear ${guest}, you are warmly invited to the wedding of ${couple}.`,
     openGraph: {
       title: `${guest}, you're invited to our wedding`,
-      description: `${couple} · ${wedding.dateLabel} · ${wedding.venue.name}`,
+      description: couple,
       images: [wedding.coverImage],
     },
     robots: { index: false, follow: false },
