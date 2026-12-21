@@ -95,7 +95,7 @@ const noSubscribe = () => () => {};
 const linkFor = (g: Guest) => `${window.location.origin}${guestPath(g.name)}`;
 
 const messageFor = (g: Guest) =>
-  `Dear ${g.name},\n\nWith great joy, ${wedding.bride.name} & ${wedding.groom.name} invite you to their wedding on ${wedding.dateLabel} at ${wedding.venue.name}.\n\nPlease open your invitation here:\n${linkFor(g)}`;
+  `Dear ${g.name},\n\nWith great joy, we invite you to be a part of our special day.\n\nKindly find your invitation through the link below.\n\n${linkFor(g)}\n\n${wedding.bride.name} & ${wedding.groom.name}`;
 
 // WhatsApp needs digits with country code, e.g. 0771234567 -> 94771234567
 const waNumber = (phone: string) => {
@@ -103,8 +103,9 @@ const waNumber = (phone: string) => {
   return digits.startsWith('0') ? `94${digits.slice(1)}` : digits;
 };
 
+// Not wa.me: that short link turns emoji (the heart) into a broken character
 const waUrl = (g: Guest) =>
-  `https://wa.me/${g.phone ? waNumber(g.phone) : ''}?text=${encodeURIComponent(messageFor(g))}`;
+  `https://api.whatsapp.com/send?${g.phone ? `phone=${waNumber(g.phone)}&` : ''}text=${encodeURIComponent(messageFor(g))}`;
 
 // WhatsApp opens in this same tab: pop-up blockers and ad-block extensions can stop new tabs,
 // but never this. On phones the WhatsApp app opens; on computers press Back to return to the list.
