@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { Cover } from '@/components/Cover';
 import { Hero } from '@/components/Hero';
-import { Couple, Events, Venue, Contact, Footer } from '@/components/Sections';
+import { Couple, Events, DressCode, Venue, Contact, Footer } from '@/components/Sections';
 import { Rsvp } from '@/components/Rsvp';
 import { Memories } from '@/components/Memories';
 import { BottomNav, MusicButton } from '@/components/Controls';
@@ -35,6 +35,7 @@ export const Invitation: React.FC<{ guestName?: string }> = ({ guestName = '' })
       <Memories />
       <Events />
       <Venue />
+      <DressCode />
       <Rsvp guestName={guestName} />
       <Contact />
       <Footer />

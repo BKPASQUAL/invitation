@@ -119,6 +119,18 @@ export const Venue: React.FC = () => (
   </Section>
 );
 
+/* ---------- Dress code ---------- */
+
+export const DressCode: React.FC = () => (
+  <Section id="dress-code">
+    <SectionTitle eyebrow="What to wear" title="Dress Code" />
+    <Reveal className="mx-auto max-w-md rounded-3xl border border-blush-200 bg-white px-6 py-8 text-center shadow-xl shadow-blush-100">
+      <p className="font-serif text-2xl lining-nums text-ink sm:text-3xl">{wedding.dressCode.title}</p>
+      <p className="mt-2 text-sm text-ink-soft">{wedding.dressCode.note}</p>
+    </Reveal>
+  </Section>
+);
+
 /* ---------- Contact ---------- */
 
 export const Contact: React.FC = () => (

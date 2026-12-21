@@ -56,6 +56,11 @@ export const wedding = {
     mapQuery: 'Monarch Imperial, Sri Jayawardenepura Kotte, Sri Lanka',
   },
 
+  dressCode: {
+    title: 'No. 1 (Navy) or Equivalent',
+    note: 'Only for service personnel',
+  },
+
   // Shown in Contact Us.
   // Always include the country code (+94).
   contacts: [
