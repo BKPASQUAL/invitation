@@ -26,7 +26,7 @@ export const wedding = {
   rsvpBy: '20 January 2027',
 
   // Picture shown when the invitation link is shared (e.g. WhatsApp preview)
-  coverImage: '/images/link-preview.jpg',
+  coverImage: '/images/link-preview-garden.jpg',
 
   // Background song: put the MP3 file in public/music/ with this name
   music: '/music/perfect.mp3',
