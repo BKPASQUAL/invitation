@@ -1,6 +1,6 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { BlobPreconditionFailedError, get, put } from '@vercel/blob';
+import { BlobNotFoundError, BlobPreconditionFailedError, get, head, put } from '@vercel/blob';
 import type { Guest } from './guestTypes';
 
 // Server-only. The guest list is one JSON file:
@@ -26,12 +26,42 @@ const clean = (data: unknown): Guest[] => (Array.isArray(data) ? data.filter((g)
 
 type Snapshot = { guests: Guest[]; etag?: string };
 
-async function read(): Promise<Snapshot> {
-  if (blobConnected()) {
-    const res = await get(BLOB_PATH, { access: ACCESS, useCache: false });
-    if (!res || res.statusCode !== 200) return { guests: [] };
-    return { guests: clean(JSON.parse(await new Response(res.stream).text())), etag: res.blob.etag };
+const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms));
+const sameTag = (a = '', b = '') => a.replace(/^W\//, '').replace(/"/g, '') === b.replace(/^W\//, '').replace(/"/g, '');
+
+export class StaleListError extends Error {
+  constructor() {
+    super('Could not read the newest guest list. Please try again in a minute.');
   }
+}
+
+// The file itself is served through a cache that can be up to a minute old. So first ask Blob
+// which version is newest (head), then download exactly that version. Saving an old copy
+// would undo changes, so if the newest version can't be read we stop instead.
+async function readBlob(): Promise<Snapshot> {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    if (attempt) await sleep(400 * attempt);
+    let latest;
+    try {
+      latest = await head(BLOB_PATH);
+    } catch (e) {
+      if (e instanceof BlobNotFoundError) return { guests: [] };
+      throw e;
+    }
+    // A different address for each version, so the cache can't hand back an older one
+    const url = new URL(latest.url);
+    url.searchParams.set('v', latest.etag.replace(/\W/g, ''));
+    const res = await get(url.toString(), { access: ACCESS, useCache: false });
+    if (!res || res.statusCode !== 200) continue;
+    const text = await new Response(res.stream).text();
+    if (res.blob.etag && !sameTag(res.blob.etag, latest.etag)) continue;
+    return { guests: clean(JSON.parse(text)), etag: latest.etag };
+  }
+  throw new StaleListError();
+}
+
+async function read(): Promise<Snapshot> {
+  if (blobConnected()) return readBlob();
   if (process.env.VERCEL) throw new StorageNotSetUpError();
   try {
     return { guests: clean(JSON.parse(await fs.readFile(LOCAL_FILE, 'utf8'))) };
@@ -71,7 +101,11 @@ export async function changeGuests(change: (guests: Guest[]) => Guest[]): Promis
       await write(next, etag);
       return next;
     } catch (e) {
-      if (e instanceof BlobPreconditionFailedError && attempt < 4) continue;
+      // Someone else saved first: wait a moment, read their list, and try again
+      if (e instanceof BlobPreconditionFailedError && attempt < 4) {
+        await sleep(300 * (attempt + 1));
+        continue;
+      }
       throw e;
     }
   }
